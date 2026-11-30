@@ -196,7 +196,7 @@ export async function generateLocaleData() {
 			months: {
 				...cldr.extractMonthNames(coreLocaleTag, 'gregorian'),
 				transforms: {
-					titleCase: utils.shouldTitleCaseMonths(coreLocaleTag)
+					titleCase: await utils.shouldTitleCaseMonths(coreLocaleTag)
 				}
 			},
 			numberingSystemId: numberingSystemId || cldr.extractDefaultNumberSystemId(coreLocaleTag),
@@ -208,6 +208,9 @@ export async function generateLocaleData() {
 			percentFormat: {
 				latn: cldr.extractNumberFormats(coreLocaleTag, 'latn').percent.default,
 				default: cldr.extractNumberFormats(coreLocaleTag, cldr.extractDefaultNumberSystemId(coreLocaleTag)).percent.default
+			},
+			duration: {
+				hms: utils.getDurationUnitPattern(coreLocaleTag)
 			},
 			delimiters: getDelimiters(coreLocaleTag),
 			listPatterns: cldr.extractListPatterns(coreLocaleTag)

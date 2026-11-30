@@ -188,6 +188,49 @@ export async function shouldTitleCaseMonths(locale) {
 	return result;
 }
 
+/**
+ * Returns the CLDR `durationUnit` pattern (e.g. "h:mm:ss") for the given type.
+ *
+ * The `cldr` package has no extractor for this, so it is read directly from the CLDR XML.
+ * Files are checked from most to least specific (e.g. zh_Hant_TW -> zh_Hant -> zh) and finally
+ * `root`, which defines the default. Entries marked `alt="variant"` are non-default alternatives
+ * and are skipped, as CLDR does when resolving the default value.
+ *
+ * @param {string} locale - BCP 47 locale tag (e.g. 'sv', 'fr-CA')
+ * @param {'hms' | 'hm' | 'ms'} [type]
+ * @returns {string}
+ */
+export function getDurationUnitPattern(locale, type = 'hms') {
+	const subtags = locale.split('-');
+	const candidates = subtags.map((_, i) => subtags.slice(0, subtags.length - i).join('_'));
+	candidates.push('root');
+
+	const blockRegex = new RegExp(`<durationUnit\\s+type="${type}">([\\s\\S]*?)</durationUnit>`);
+	const patternRegex = /<durationUnitPattern(?![^>]*\balt=)[^>]*>([^<]*)<\/durationUnitPattern>/;
+
+	for (const candidate of candidates) {
+		let xml;
+		try {
+			xml = readFileSync(resolve(cldrMainPath, `${candidate}.xml`), 'utf-8');
+		} catch {
+			continue;
+		}
+
+		const block = xml.match(blockRegex);
+		const pattern = block?.[1].match(patternRegex);
+		if (pattern) {
+			return pattern[1]
+				.replaceAll('&apos;', "'")
+				.replaceAll('&quot;', '"')
+				.replaceAll('&lt;', '<')
+				.replaceAll('&gt;', '>')
+				.replaceAll('&amp;', '&');
+		}
+	}
+
+	throw new Error(`No CLDR durationUnit "${type}" pattern found for "${locale}"`);
+}
+
 export function parseLocaleTag(tag) {
 	const canonicalTag = Intl.getCanonicalLocales([tag])[0];
 	let gc, languageTag, territoryTag, scriptTag;
