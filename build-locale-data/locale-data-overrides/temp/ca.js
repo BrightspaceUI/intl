@@ -1,5 +1,7 @@
 export default {
-	languageDisplayName: "Català",
+	languageDisplayNames: {
+		uiListOrMenu: "Català"
+	},
 	territoryDisplayName: "Espanya",
 	localeDisplayName: "Català (Espanya)",
 	dateFormats: {

@@ -130,6 +130,12 @@ export async function generateLocaleData() {
 		const sourceLocale = utils.getLikelySubtagSource(coreLocaleTag);
 		const likelySubtag = utils.getLikelySubtagsMaps().expand(coreLocaleTag);
 
+		const languageNameTransforms = utils.getLanguageNameTransforms(coreLocaleTag);
+		const localeDisplayName = localeQualifiers ? cldr.extractLocaleDisplayPattern(coreLocaleTag).localePattern
+			.replace('{0}', languageDisplayName)
+			.replace('{1}', localeQualifiers)
+			: languageDisplayName;
+
 		const firstDay = (() => {
 			const { territoryTag } = utils.parseLocaleTag(likelySubtag);
 			for (const tag of [territoryTag, '001']) {
@@ -167,13 +173,13 @@ export async function generateLocaleData() {
 		})();
 
 		data[mappedLocale] = {
-			languageDisplayName,
+			languageDisplayNames: {
+				standAlone: utils.applyNameTransform(languageDisplayName, languageNameTransforms.standAlone, coreLocaleTag),
+				uiListOrMenu: utils.applyNameTransform(languageDisplayName, languageNameTransforms.uiListOrMenu, coreLocaleTag)
+			},
 			territoryDisplayName: territoryDisplayName ?? '',
 			scriptDisplayName: scriptDisplayName ?? '',
-			localeDisplayName: localeQualifiers ? cldr.extractLocaleDisplayPattern(coreLocaleTag).localePattern
-				.replace('{0}', languageDisplayName)
-				.replace('{1}', localeQualifiers)
-				: languageDisplayName,
+			localeDisplayName: utils.applyNameTransform(localeDisplayName, languageNameTransforms.uiListOrMenu, coreLocaleTag),
 			sourceLocale,
 			localeCode: originalLocale,
 			likelySubtag,
