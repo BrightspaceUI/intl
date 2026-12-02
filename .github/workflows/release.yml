@@ -14,6 +14,9 @@ jobs:
     name: Release
     timeout-minutes: 5
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Checkout
         uses: Brightspace/third-party-actions@actions/checkout
@@ -29,4 +32,3 @@ jobs:
         with:
           GITHUB_TOKEN: ${{ secrets.D2L_RELEASE_TOKEN }}
           NPM: true
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
