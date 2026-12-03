@@ -1,6 +1,10 @@
 export default {
-	shouldTitleCaseMonths: {
-		standaloneStandAlone: true,
-		standaloneUiListOrMenu: true,
+	months: {
+		transforms: {
+			titleCase: {
+				standaloneStandAlone: true,
+				standaloneUiListOrMenu: true,
+			}
+		}
 	}
 };

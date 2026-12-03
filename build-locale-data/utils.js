@@ -124,68 +124,105 @@ export function resolveNewLocale(newLocale) {
 }
 
 /**
- * Returns an object indicating whether CLDR context transform data specifies
- * that month names should be title-cased, for each combination of:
- *   - grammatical form: "format" (used within a date) vs "standalone" (used alone)
- *   - display context: "standAlone" (plain text isolation) vs "uiListOrMenu" (e.g. <select>)
+ * Returns the CLDR files to consult for a locale, most to least specific, ending with `root`
+ * (e.g. zh-Hant-TW -> zh_Hant_TW, zh_Hant, zh, root).
  *
- * Checks src/locale-data-overrides/<locale>.js before falling back to CLDR XML.
- *
- * @param {string} locale - BCP 47 locale tag (e.g. 'es', 'cs', 'fr-CA')
- * @returns {{ formatStandAlone: boolean, formatUiListOrMenu: boolean, standaloneStandAlone: boolean, standaloneUiListOrMenu: boolean }}
+ * @param {string} locale - BCP 47 locale tag
+ * @returns {string[]}
  */
-export async function shouldTitleCaseMonths(locale) {
-	const result = {
-		formatStandAlone: false,
-		formatUiListOrMenu: false,
-		standaloneStandAlone: false,
-		standaloneUiListOrMenu: false,
-	};
+function getCldrLocaleChain(locale) {
+	const subtags = locale.split('-');
+	const chain = subtags.map((_, i) => subtags.slice(0, subtags.length - i).join('_'));
+	chain.push('root');
+	return chain;
+}
 
-	const regional = locale.replace('-', '_');
-	const base = locale.split('-')[0];
-	const candidates = regional !== base ? [regional, base] : [base];
+/**
+ * Resolves the CLDR context transform (e.g. 'titlecase-firstword', 'no-change') of a
+ * `<contextTransformUsage>` type for each display context:
+ *   - standAlone: plain text isolation
+ *   - uiListOrMenu: items in a list or menu (e.g. a <select>)
+ *
+ * Each context inherits independently, as in CLDR: files are checked from most to least specific
+ * and the first one that sets a context wins. A regional file that sets only one context (or has
+ * no `<contextTransforms>` at all) inherits the rest from its parents. A context that no file
+ * sets is `undefined`.
+ *
+ * @param {string} locale - BCP 47 locale tag
+ * @param {string} usageType - e.g. 'languages', 'month-format-except-narrow'
+ * @returns {{ standAlone: string | undefined, uiListOrMenu: string | undefined }}
+ */
+function resolveContextTransforms(locale, usageType) {
+	const contexts = { standAlone: 'stand-alone', uiListOrMenu: 'uiListOrMenu' };
+	const usageRegex = new RegExp(`<contextTransformUsage\\s+type="${usageType}">([\\s\\S]*?)</contextTransformUsage>`);
+	const result = { standAlone: undefined, uiListOrMenu: undefined };
 
-	// Check CLDR XML. Always include both the regional and base language files as
-	// candidates, matching ICU4J's getWithFallback() resource bundle inheritance behaviour.
-	// A regional file with no `<contextTransforms>` block, or one that has the block but
-	// omits month entries entirely, is treated as "inherit from parent" — we `continue`
-	// in both cases so the base locale's month rules are used as the fallback.
-
-	for (const candidate of candidates) {
-		const filePath = resolve(cldrMainPath, `${candidate}.xml`);
+	for (const candidate of getCldrLocaleChain(locale)) {
 		let xml;
 		try {
-			xml = readFileSync(filePath, 'utf-8');
+			xml = readFileSync(resolve(cldrMainPath, `${candidate}.xml`), 'utf-8');
 		} catch {
 			continue;
 		}
 
-		if (!xml.includes('<contextTransforms>')) continue;
+		const block = xml.match(usageRegex);
+		if (!block) continue;
 
-		const formatBlock = xml.match(
-			/<contextTransformUsage\s+type="month-format-except-narrow">([\s\S]*?)<\/contextTransformUsage>/
-		);
-		const standaloneBlock = xml.match(
-			/<contextTransformUsage\s+type="month-standalone-except-narrow">([\s\S]*?)<\/contextTransformUsage>/
-		);
-
-		if (!formatBlock && !standaloneBlock) continue;
-
-		if (formatBlock) {
-			result.formatStandAlone = formatBlock[1].includes('type="stand-alone"');
-			result.formatUiListOrMenu = formatBlock[1].includes('type="uiListOrMenu"');
+		for (const [key, type] of Object.entries(contexts)) {
+			if (result[key] !== undefined) continue;
+			result[key] = block[1].match(
+				new RegExp(`<contextTransform\\s+type="${type}"[^>]*>([^<]*)</contextTransform>`)
+			)?.[1].trim();
 		}
 
-		if (standaloneBlock) {
-			result.standaloneStandAlone = standaloneBlock[1].includes('type="stand-alone"');
-			result.standaloneUiListOrMenu = standaloneBlock[1].includes('type="uiListOrMenu"');
-		}
-
-		return result;
+		if (result.standAlone !== undefined && result.uiListOrMenu !== undefined) break;
 	}
 
 	return result;
+}
+
+/**
+ * @param {string} locale - BCP 47 locale tag (e.g. 'es', 'cs', 'fr-CA')
+ * @returns {{ formatStandAlone: boolean, formatUiListOrMenu: boolean, standaloneStandAlone: boolean, standaloneUiListOrMenu: boolean }}
+ */
+export async function shouldTitleCaseMonths(locale) {
+	const format = resolveContextTransforms(locale, 'month-format-except-narrow');
+	const standalone = resolveContextTransforms(locale, 'month-standalone-except-narrow');
+	const isTitleCase = transform => transform === 'titlecase-firstword';
+
+	return {
+		formatStandAlone: isTitleCase(format.standAlone),
+		formatUiListOrMenu: isTitleCase(format.uiListOrMenu),
+		standaloneStandAlone: isTitleCase(standalone.standAlone),
+		standaloneUiListOrMenu: isTitleCase(standalone.uiListOrMenu),
+	};
+}
+
+/**
+ * @param {string} locale - BCP 47 locale tag (e.g. 'es', 'pt-PT')
+ * @returns {{ standAlone: 'titlecase-firstword' | 'no-change', uiListOrMenu: 'titlecase-firstword' | 'no-change' }}
+ */
+export function getLanguageNameTransforms(locale) {
+	const { standAlone, uiListOrMenu } = resolveContextTransforms(locale, 'languages');
+	return {
+		standAlone: standAlone ?? 'no-change',
+		uiListOrMenu: uiListOrMenu ?? 'no-change'
+	};
+}
+
+/**
+ * Applies a CLDR context transform (see getLanguageNameTransforms) to a display name.
+ * 'titlecase-firstword' upper-cases the first letter and leaves the rest unchanged.
+ *
+ * @param {string} name
+ * @param {string} transform
+ * @param {string} locale - BCP 47 locale tag, used for locale-sensitive casing (e.g. 'tr', 'az')
+ * @returns {string}
+ */
+export function applyNameTransform(name, transform, locale) {
+	if (transform !== 'titlecase-firstword' || typeof name !== 'string' || name === '') return name;
+	const [first] = name;
+	return first.toLocaleUpperCase(locale) + name.slice(first.length);
 }
 
 /**
@@ -201,9 +238,7 @@ export async function shouldTitleCaseMonths(locale) {
  * @returns {string}
  */
 export function getDurationUnitPattern(locale, type = 'hms') {
-	const subtags = locale.split('-');
-	const candidates = subtags.map((_, i) => subtags.slice(0, subtags.length - i).join('_'));
-	candidates.push('root');
+	const candidates = getCldrLocaleChain(locale);
 
 	const blockRegex = new RegExp(`<durationUnit\\s+type="${type}">([\\s\\S]*?)</durationUnit>`);
 	const patternRegex = /<durationUnitPattern(?![^>]*\balt=)[^>]*>([^<]*)<\/durationUnitPattern>/;
