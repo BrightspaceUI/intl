@@ -254,16 +254,173 @@ export function getDurationUnitPattern(locale, type = 'hms') {
 		const block = xml.match(blockRegex);
 		const pattern = block?.[1].match(patternRegex);
 		if (pattern) {
-			return pattern[1]
-				.replaceAll('&apos;', "'")
-				.replaceAll('&quot;', '"')
-				.replaceAll('&lt;', '<')
-				.replaceAll('&gt;', '>')
-				.replaceAll('&amp;', '&');
+			return unescapeXml(pattern[1]);
 		}
 	}
 
 	throw new Error(`No CLDR durationUnit "${type}" pattern found for "${locale}"`);
+}
+
+/**
+ * Decodes the predefined XML entities used in CLDR text content and attribute values.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function unescapeXml(text) {
+	return text
+		.replaceAll('&apos;', "'")
+		.replaceAll('&quot;', '"')
+		.replaceAll('&lt;', '<')
+		.replaceAll('&gt;', '>')
+		.replaceAll('&amp;', '&');
+}
+
+/** @type {Map<string, string> | null} */
+let _parentLocales = null;
+
+/**
+ * Lazily loads CLDR's explicit parent locale overrides (supplementalData `<parentLocales>`),
+ * e.g. en_GB -> en_001, es_MX -> es_419, pt_AO -> pt_PT. Keys and values use underscores.
+ * Locales not listed inherit from their tag with the last subtag removed.
+ *
+ * Only the general block is read; blocks with a `component` attribute (collations, plurals, etc.)
+ * apply to other data types.
+ *
+ * @returns {Map<string, string>}
+ */
+function getParentLocalesMap() {
+	if (_parentLocales) return _parentLocales;
+
+	const xml = readFileSync(resolve(cldrSupplementalPath, 'supplementalData.xml'), 'utf-8');
+	const block = xml.match(/<parentLocales>([\s\S]*?)<\/parentLocales>/)?.[1] ?? '';
+
+	_parentLocales = new Map();
+	for (const [, attributes] of block.matchAll(/<parentLocale\s+([^>]*?)\/?>/g)) {
+		const parent = attributes.match(/\bparent="([^"]+)"/)?.[1];
+		const locales = attributes.match(/\blocales="([^"]+)"/)?.[1].split(/\s+/) ?? [];
+		if (!parent) continue;
+		for (const child of locales) _parentLocales.set(child, parent);
+	}
+	return _parentLocales;
+}
+
+/**
+ * Returns the CLDR files to consult for a locale, most to least specific, ending with `root`,
+ * following CLDR parent locale overrides (unlike getCldrLocaleChain, which only truncates tags).
+ * (e.g. en-GB -> en_GB, en_001, en, root; zh-Hant-TW -> zh_Hant_TW, zh_Hant, zh, root).
+ *
+ * @param {string} locale - BCP 47 locale tag
+ * @returns {string[]}
+ */
+function getCldrParentChain(locale) {
+	const parents = getParentLocalesMap();
+	const chain = [];
+	let current = locale.replaceAll('-', '_');
+	while (current && current !== 'root' && !chain.includes(current)) {
+		chain.push(current);
+		const truncated = current.includes('_') ? current.slice(0, current.lastIndexOf('_')) : 'root';
+		current = parents.get(current) ?? truncated;
+	}
+	chain.push('root');
+	return chain;
+}
+
+/** @type {Map<string, Map<string, { name?: string, keywords?: string[] }>>} */
+const _annotationFiles = new Map();
+
+/**
+ * Parses one CLDR annotations file, e.g. `annotations/fr_CA.xml` or `annotationsDerived/fr.xml`.
+ * Returns an empty map if the file doesn't exist.
+ *
+ * @param {'annotations' | 'annotationsDerived'} dir
+ * @param {string} candidate - CLDR file name without extension (e.g. 'fr_CA')
+ * @returns {Map<string, { name?: string, keywords?: string[] }>}
+ */
+function readAnnotationsFile(dir, candidate) {
+	const key = `${dir}/${candidate}`;
+	if (_annotationFiles.has(key)) return _annotationFiles.get(key);
+
+	const entries = new Map();
+	_annotationFiles.set(key, entries);
+
+	let xml;
+	try {
+		xml = readFileSync(resolve(cldrMainPath, '..', dir, `${candidate}.xml`), 'utf-8');
+	} catch {
+		return entries;
+	}
+
+	for (const [, attributes, text] of xml.matchAll(/<annotation\s+([^>]*)>([^<]*)<\/annotation>/g)) {
+		const cp = attributes.match(/\bcp="([^"]*)"/)?.[1];
+		if (!cp) continue;
+		const emoji = unescapeXml(cp);
+		const entry = entries.get(emoji) ?? {};
+		const value = unescapeXml(text).trim();
+		if (/\btype="tts"/.test(attributes)) {
+			entry.name = value;
+		} else {
+			entry.keywords = value.split('|').map(k => k.trim()).filter(Boolean);
+		}
+		entries.set(emoji, entry);
+	}
+	return entries;
+}
+
+/**
+ * Resolves the CLDR emoji annotations (name and keywords) for a locale.
+ *
+ * Name (`type="tts"`) and keywords inherit independently, as in CLDR: for each emoji the most
+ * specific file in the parent chain that defines the field wins (e.g. en_GB may define only a
+ * different name and inherit keywords from en_001/en). Both `annotations` and `annotationsDerived`
+ * (skin tones, flags, keycaps, etc.) are included. The `draft` status is ignored.
+ *
+ * Keys are emoji sequences as written in CLDR, which has the U+FE0F variation selector removed.
+ * Strip U+FE0F from an emoji before looking it up. Locales with no CLDR emoji data (e.g. haw)
+ * return an empty object.
+ *
+ * @param {string} locale - BCP 47 locale tag (e.g. 'fr-CA', 'en-GB')
+ * @returns {Record<string, { name: string | undefined, keywords: string[] }>}
+ */
+export function getEmojiAnnotations(locale) {
+	const result = {};
+
+	for (const candidate of getCldrParentChain(locale)) {
+		for (const dir of ['annotations', 'annotationsDerived']) {
+			for (const [emoji, { name, keywords }] of readAnnotationsFile(dir, candidate)) {
+				const entry = result[emoji] ??= { name: undefined, keywords: undefined };
+				entry.name ??= name;
+				entry.keywords ??= keywords;
+			}
+		}
+	}
+
+	for (const entry of Object.values(result)) entry.keywords ??= [];
+	return result;
+}
+
+/**
+ * @param {string} locale - BCP 47 locale tag (e.g. 'fr-CA')
+ * @returns {Record<string, string>} Emoji -> short name (CLDR text-to-speech label), e.g. '👍' -> 'thumbs up'
+ */
+export function getEmojiNames(locale) {
+	const names = {};
+	for (const [emoji, { name }] of Object.entries(getEmojiAnnotations(locale))) {
+		if (name !== undefined) names[emoji] = name;
+	}
+	return names;
+}
+
+/**
+ * @param {string} locale - BCP 47 locale tag (e.g. 'fr-CA')
+ * @returns {Record<string, string[]>} Emoji -> search keywords, e.g. '👍' -> ['+1', 'good', 'hand', ...]
+ */
+export function getEmojiKeywords(locale) {
+	const keywords = {};
+	for (const [emoji, { keywords: list }] of Object.entries(getEmojiAnnotations(locale))) {
+		if (list.length) keywords[emoji] = list;
+	}
+	return keywords;
 }
 
 export function parseLocaleTag(tag) {
