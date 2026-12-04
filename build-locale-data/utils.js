@@ -326,6 +326,10 @@ function getCldrParentChain(locale) {
 	return chain;
 }
 
+/** @type {Promise<{ version: string, groups: { id: string, subgroups: { id: string, emoji: string[] }[] }[] }> | null} */
+let _emojiGroups = null;
+const EMOJI_TEST_URL = 'https://unicode.org/Public/emoji/latest/emoji-test.txt';
+
 /** @type {Map<string, Map<string, { name?: string, keywords?: string[] }>>} */
 const _annotationFiles = new Map();
 
@@ -421,6 +425,71 @@ export function getEmojiKeywords(locale) {
 		if (list.length) keywords[emoji] = list;
 	}
 	return keywords;
+}
+
+/**
+ * Fetches Unicode's latest `emoji-test.txt` (https://unicode.org/Public/emoji/latest/emoji-test.txt)
+ * and returns its emoji groups, subgroups and emoji, in CLDR order. CLDR's own data has the order
+ * (the `emoji` collation) but not the groups, and emoji-test.txt lists emoji in that same order.
+ * The request is made once per run.
+ *
+ * `latest` can be ahead of the emoji version in the installed `cldr` package, in which case it
+ * includes emoji that have no CLDR annotations. Those are left out of the built files.
+ *
+ * Only RGI emoji are included (`fully-qualified` and `component` lines), as fully-qualified
+ * sequences (with U+FE0F, so they render as emoji). Annotation keys from CLDR have U+FE0F removed,
+ * so strip it to look an emoji up in getEmojiAnnotations.
+ *
+ * Group ids are slugs of the Unicode group names ('Smileys & Emotion' -> 'smileys-emotion').
+ * Subgroup ids are the Unicode subgroup names as-is (e.g. 'face-smiling').
+ *
+ * @returns {Promise<{ version: string, groups: { id: string, subgroups: { id: string, emoji: string[] }[] }[] }>}
+ */
+export function getEmojiGroups() {
+	_emojiGroups ??= fetchEmojiGroups().catch(e => {
+		_emojiGroups = null;
+		throw e;
+	});
+	return _emojiGroups;
+}
+
+async function fetchEmojiGroups() {
+	let response;
+	try {
+		response = await fetch(EMOJI_TEST_URL, { signal: AbortSignal.timeout(60_000) });
+	} catch (e) {
+		throw new Error(`Failed to fetch ${EMOJI_TEST_URL}: ${e.cause?.message ?? e.message}`);
+	}
+	if (!response.ok) throw new Error(`Failed to fetch ${EMOJI_TEST_URL}: ${response.status} ${response.statusText}`);
+
+	const text = await response.text();
+	const version = text.match(/^# Version: (.+)$/m)?.[1];
+	const groups = [];
+	let group, subgroup;
+
+	for (const line of text.split(/\r?\n/)) {
+		const groupName = line.match(/^# group: (.+)$/)?.[1];
+		if (groupName) {
+			group = { id: groupName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), subgroups: [] };
+			groups.push(group);
+			continue;
+		}
+
+		const subgroupName = line.match(/^# subgroup: (.+)$/)?.[1];
+		if (subgroupName) {
+			subgroup = { id: subgroupName, emoji: [] };
+			group.subgroups.push(subgroup);
+			continue;
+		}
+
+		const codePoints = line.match(/^([0-9A-F]+(?: [0-9A-F]+)*)\s*;\s*(?:fully-qualified|component)\s*#/)?.[1];
+		if (codePoints) {
+			subgroup.emoji.push(String.fromCodePoint(...codePoints.split(' ').map(hex => parseInt(hex, 16))));
+		}
+	}
+
+	if (!version || !groups.length) throw new Error(`Unexpected format of ${EMOJI_TEST_URL}`);
+	return { version, groups };
 }
 
 export function parseLocaleTag(tag) {
