@@ -5,16 +5,47 @@ import {
 	supportedLangpacks as existingLangpacks,
 	supportedLocalesDetails as existingLocalesDetails
 } from '../lib/locale-data/supported.js';
-import { readFile, writeFile } from 'node:fs/promises';
+import { getEmojiAnnotations, resolveNewLocale } from './utils.js';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import config from '../mfv.config.json' with { type: 'json' };
-import { resolveNewLocale } from './utils.js';
 
 const NEW_LOCALE = argv[argv.findIndex(a => a === '--new-locale') + 1 || -1]?.trim();
 const PATH_LOCALE_DATA = posix.join(dirname(import.meta.url), '../lib/locale-data/locales/{locale}.js').replace(/file:(\/c:)?/i, '');
 const PATH_SUPPORTED = posix.join(dirname(import.meta.url), '../lib/locale-data/supported.js').replace(/file:(\/c:)?/i, '');
+const PATH_EMOJI_DATA = posix.join(dirname(import.meta.url), '../lib/emoji-data/{locale}.js').replace(/file:(\/c:)?/i, '');
 const COMMENT_DELIMITER = '// end generated locale data';
 
 const originalLocales = Object.fromEntries(Object.entries(config.localesMap).map(([original, mapped]) => [mapped, original]));
+
+// One emoji per line (rather than JSON.stringify's one keyword per line) to keep these large files compact
+function stringifyEmojiData(annotations) {
+	const lines = Object.entries(annotations)
+		.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+		.map(([emoji, { name, keywords }]) => `\t${JSON.stringify(emoji)}: { name: ${JSON.stringify(name ?? '')}, keywords: [${keywords.map(k => JSON.stringify(k)).join(', ')}] }`);
+	return lines.length ? `{\n${lines.join(',\n')}\n}` : '{}';
+}
+
+/**
+ * Writes `lib/emoji-data/{locale}.js` for each locale in `data`. Files are named by the canonical
+ * locale tag (e.g. 'en-CA', 'es-419', 'fr-CA-u-sd-caon'), which is what `overrideCode || source`
+ * resolves to for each supported locale. Each file exports `{ [emoji]: { name, keywords } }`, with
+ * emoji keys that have U+FE0F removed, as in CLDR.
+ */
+export async function buildEmojiFiles(data) {
+	await mkdir(dirname(PATH_EMOJI_DATA), { recursive: true });
+
+	const fileLocales = Object.keys(data).map(locale => Intl.getCanonicalLocales([locale])[0]);
+
+	await Promise.all(fileLocales.map(async locale => {
+		// e.g. 'fr-CA-u-sd-caon' has the same emoji as 'fr-CA', so re-export instead of duplicating
+		const coreLocale = locale.split('-u-')[0];
+		const contents = coreLocale !== locale && fileLocales.includes(coreLocale)
+			? `export { default } from './${coreLocale}.js';\n`
+			: `export default ${stringifyEmojiData(getEmojiAnnotations(coreLocale))};\n`;
+
+		await writeFile(PATH_EMOJI_DATA.replace('{locale}', locale), contents);
+	}));
+}
 
 export async function buildIntlFiles(data) {
 	let supportedContents = await readFile(PATH_SUPPORTED, 'utf-8');
@@ -86,4 +117,6 @@ ${supportedLocaleDetailsString}
 ${COMMENT_DELIMITER}${supportedContents.split(COMMENT_DELIMITER)[1]}`;
 
 	await writeFile(PATH_SUPPORTED, supportedContents);
+
+	await buildEmojiFiles(data);
 };
