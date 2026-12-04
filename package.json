@@ -44,6 +44,7 @@
     "@open-wc/testing": "^5",
     "@web/test-runner": "^1",
     "@web/test-runner-playwright": "^1",
+    "cldr": "^9.0.0",
     "d2l-test-reporting": "^6",
     "eslint": "^9",
     "eslint-config-brightspace": "^4",
