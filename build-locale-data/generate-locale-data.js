@@ -62,8 +62,7 @@ export async function generateLocaleData() {
 
 	const data = {};
 	const weekData = cldr.extractWeekData();
-	const locales = supportedLocalesDetails.map(l => l.pack || l.code);
-	const padOriginalLength = Math.max(...locales.map(l => l.length)) + 1;
+	const locales = NEW_LOCALE ? [] : supportedLocalesDetails.map(l => l.pack || l.code);
 	const padMappedLength = Math.max(...Object.values(config.localesMap).map(l => l.length)) + 1;
 
 	if (NEW_LOCALE) {
@@ -77,8 +76,11 @@ export async function generateLocaleData() {
 				stdout.write(`Warning: Locale "${NEW_LOCALE}" is the likely subtag of "${sourceLocale}". Using "${sourceLocale}" instead.\n\n`);
 			}
 		}
+		// Only the new locale is generated so that existing locale data is never touched
 		locales.push(sourceLocale);
 	}
+
+	const padOriginalLength = Math.max(...locales.map(l => l.length)) + 1;
 
 	await Promise.all(locales.map(async locale => {
 		const originalLocale = locale;

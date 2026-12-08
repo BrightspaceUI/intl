@@ -73,9 +73,11 @@ export async function buildIntlFiles(data) {
 		);
 	});
 
+	// With a new locale, `data` only has that locale, so keep the existing entries exactly as they are
+	const existingDetails = NEW_LOCALE ? supportedContents.match(/export const supportedLocalesDetails = \[([\s\S]*?)\n\];/)[1] : '';
 	const supportedBaseLocalesString = `export const supportedBaseLocales = ['${[...supportedBaseLocales].sort().join("', '")}'];`;
 	const supportedLangpacksString = `export const supportedLangpacks = ['${[...supportedLangpacks].sort().join("', '")}'];`;
-	const supportedLocaleDetailsString = `export const supportedLocalesDetails = [${supportedLocaleDetails.join('')}\n];`;
+	const supportedLocaleDetailsString = `export const supportedLocalesDetails = [${existingDetails}${supportedLocaleDetails.join('')}\n];`;
 
 	supportedContents = `export const defaultLocale = 'en';
 ${supportedBaseLocalesString}
