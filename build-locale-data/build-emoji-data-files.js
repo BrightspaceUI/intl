@@ -3,7 +3,8 @@ import { getEmojiAnnotations, getEmojiGroups } from './utils.js';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { stderr, stdout } from 'node:process';
 
-const PATH_EMOJI_DATA = posix.join(dirname(import.meta.url), '../lib/emoji-data/locales/{locale}.js').replace(/file:(\/c:)?/i, '');
+const PATH_EMOJI_NAMES = posix.join(dirname(import.meta.url), '../lib/emoji-data/names/locales/{locale}.js').replace(/file:(\/c:)?/i, '');
+const PATH_EMOJI_KEYWORDS = posix.join(dirname(import.meta.url), '../lib/emoji-data/keywords/locales/{locale}.js').replace(/file:(\/c:)?/i, '');
 const DEFAULT_LOCALE = 'en';
 
 const LIGHT_SKIN_TONE = '1F3FB';
@@ -143,8 +144,8 @@ function findBaseByDescription(description, basesByDescription) {
 	return (remaining.length && basesByDescription.get(`${name}: ${remaining.join(', ')}`)) || basesByDescription.get(name);
 }
 
-// One emoji per line (rather than JSON.stringify's one keyword per line) to keep these large files compact
-function stringifyEmojiData(groups) {
+// One emoji per line to keep these large files compact
+function stringifyNames(groups) {
 	if (!groups.length) return '[]';
 
 	const lines = ['['];
@@ -152,9 +153,9 @@ function stringifyEmojiData(groups) {
 		lines.push('\t{', `\t\tid: '${group.id}',`, '\t\tsubgroups: [');
 		group.subgroups.forEach((subgroup, s) => {
 			lines.push('\t\t\t{', `\t\t\t\tid: '${subgroup.id}',`, '\t\t\t\titems: {');
-			subgroup.items.forEach(({ emoji, name, keywords, skinTone, multiSkinTone, hairStyle }, i) => {
+			subgroup.items.forEach(({ emoji, name, skinTone, multiSkinTone, hairStyle }, i) => {
 				const flags = `${skinTone ? ', skinTone: 1' : ''}${multiSkinTone ? `, multiSkinTone: ${JSON.stringify(multiSkinTone)}` : ''}${hairStyle ? ', hairStyle: 1' : ''}`;
-				const item = `${JSON.stringify(emoji)}: { name: ${JSON.stringify(name)}, keywords: [${keywords.map(k => JSON.stringify(k)).join(', ')}]${flags} }`;
+				const item = `${JSON.stringify(emoji)}: { name: ${JSON.stringify(name)}${flags} }`;
 				lines.push(`\t\t\t\t\t${item}${i < subgroup.items.length - 1 ? ',' : ''}`);
 			});
 			lines.push('\t\t\t\t}', `\t\t\t}${s < group.subgroups.length - 1 ? ',' : ''}`);
@@ -163,6 +164,14 @@ function stringifyEmojiData(groups) {
 	});
 	lines.push(']');
 	return lines.join('\n');
+}
+
+// The keywords of every emoji in the names file, in the same order as the emoji in it
+function stringifyKeywords(groups) {
+	const keywords = groups.flatMap(group => group.subgroups.flatMap(subgroup => subgroup.items.map(item => item.keywords)));
+	if (!keywords.length) return '[]';
+
+	return `[\n${keywords.map(list => `\t[${list.map(keyword => JSON.stringify(keyword)).join(', ')}]`).join(',\n')}\n]`;
 }
 
 /**
@@ -195,43 +204,56 @@ function buildEmojiData(locale, emojiGroups, variantFlags) {
 }
 
 /**
- * Writes `lib/emoji-data/locales/{locale}.js` for each locale in `data`. Files are named by the
- * canonical locale tag (e.g. 'en-CA', 'es-419', 'fr-CA-u-sd-caon'), which is what
- * `overrideCode || source` resolves to for each supported locale.
+ * Writes the emoji names and keywords for each locale in `data`, to
+ * `lib/emoji-data/names/locales/{locale}.js` and `lib/emoji-data/keywords/locales/{locale}.js`.
+ * Files are named by the canonical locale tag (e.g. 'en-CA', 'es-419', 'fr-CA-u-sd-caon'), which is
+ * what `overrideCode || source` resolves to for each supported locale.
  *
- * Each file exports the emoji arranged by group and subgroup, in CLDR order:
- * `[{ id, subgroups: [{ id, items: { [emoji]: { name, keywords, skinTone?, multiSkinTone?, hairStyle? } } }] }]`
+ * A names file exports the emoji arranged by group and subgroup, in CLDR order:
+ * `[{ id, subgroups: [{ id, items: { [emoji]: { name, skinTone?, multiSkinTone?, hairStyle? } } }] }]`
  * `skinTone`: has skin tone variants. `multiSkinTone`: also has variants with a different tone for each
  * person (e.g. 🤝, 👫, 💏), as the emoji sequence with each skin tone replaced by its position,
  * e.g. '🫱{0}‍🫲{1}' for 🤝. `hairStyle`: has hair style variants (e.g. 👩).
  * Group and subgroup ids are the same in every locale. They have no display text: translate them
  * by id.
  *
- * A locale with no CLDR emoji data (e.g. 'haw') re-exports the default locale's file ('en.js').
+ * A keywords file of the same locale exports a flat array with the keywords of each emoji, in the
+ * order the emoji appear in the names file (groups, then subgroups, then items):
+ * `[['grin', 'smile'], ['drink', 'glass', 'milk'], ...]`
+ * The two files only line up with each other: which emoji a locale has depends on its CLDR data.
+ *
+ * A locale with no CLDR emoji data (e.g. 'haw') re-exports the default locale's files ('en.js').
  */
 export async function buildEmojiDataFiles(data) {
 	const { version, groups, descriptions } = await getEmojiGroups();
 	stdout.write(`\nEmoji groups: Unicode emoji-test.txt ${version}\n`);
 	const variantFlags = getVariantFlags(groups, descriptions);
+	const files = [
+		{ path: PATH_EMOJI_NAMES, stringify: stringifyNames },
+		{ path: PATH_EMOJI_KEYWORDS, stringify: stringifyKeywords }
+	];
 
-	await mkdir(dirname(PATH_EMOJI_DATA), { recursive: true });
+	await Promise.all(files.map(({ path }) => mkdir(dirname(path), { recursive: true })));
 
 	const fileLocales = Object.keys(data).map(locale => Intl.getCanonicalLocales([locale])[0]);
 
 	await Promise.all(fileLocales.map(async locale => {
 		// e.g. 'fr-CA-u-sd-caon' has the same emoji as 'fr-CA', so re-export instead of duplicating
 		const coreLocale = locale.split('-u-')[0];
-		let contents;
+		let reexportedLocale, emojiData;
 		if (coreLocale !== locale && fileLocales.includes(coreLocale)) {
-			contents = `export { default } from './${coreLocale}.js';\n`;
+			reexportedLocale = coreLocale;
 		} else {
-			const emojiData = buildEmojiData(coreLocale, groups, variantFlags);
+			emojiData = buildEmojiData(coreLocale, groups, variantFlags);
 			// CLDR has no emoji data for some locales (e.g. 'haw'), so use the default locale's
-			contents = emojiData.length || coreLocale === DEFAULT_LOCALE
-				? `export default ${stringifyEmojiData(emojiData)};\n`
-				: `export { default } from './${DEFAULT_LOCALE}.js';\n`;
+			if (!emojiData.length && coreLocale !== DEFAULT_LOCALE) reexportedLocale = DEFAULT_LOCALE;
 		}
 
-		await writeFile(PATH_EMOJI_DATA.replace('{locale}', locale), contents);
+		await Promise.all(files.map(({ path, stringify }) => writeFile(
+			path.replace('{locale}', locale),
+			reexportedLocale
+				? `export { default } from './${reexportedLocale}.js';\n`
+				: `export default ${stringify(emojiData)};\n`
+		)));
 	}));
 }
