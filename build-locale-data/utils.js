@@ -443,7 +443,11 @@ export function getEmojiKeywords(locale) {
  * Group ids are slugs of the Unicode group names ('Smileys & Emotion' -> 'smileys-emotion').
  * Subgroup ids are the Unicode subgroup names as-is (e.g. 'face-smiling').
  *
- * @returns {Promise<{ version: string, groups: { id: string, subgroups: { id: string, emoji: string[] }[] }[] }>}
+ * `descriptions` has the English description of each emoji from emoji-test.txt (e.g. 'thumbs up',
+ * 'handshake: light skin tone, medium-light skin tone'). They are for relating emoji to each other
+ * at build time (see build-emoji-data-files.js), not for display: use the CLDR annotations for that.
+ *
+ * @returns {Promise<{ version: string, groups: { id: string, subgroups: { id: string, emoji: string[] }[] }[], descriptions: Map<string, string> }>}
  */
 export function getEmojiGroups() {
 	_emojiGroups ??= fetchEmojiGroups().catch(e => {
@@ -465,6 +469,7 @@ async function fetchEmojiGroups() {
 	const text = await response.text();
 	const version = text.match(/^# Version: (.+)$/m)?.[1];
 	const groups = [];
+	const descriptions = new Map();
 	let group, subgroup;
 
 	for (const line of text.split(/\r?\n/)) {
@@ -482,14 +487,16 @@ async function fetchEmojiGroups() {
 			continue;
 		}
 
-		const codePoints = line.match(/^([0-9A-F]+(?: [0-9A-F]+)*)\s*;\s*(?:fully-qualified|component)\s*#/)?.[1];
-		if (codePoints) {
-			subgroup.emoji.push(String.fromCodePoint(...codePoints.split(' ').map(hex => parseInt(hex, 16))));
+		const match = line.match(/^([0-9A-F]+(?: [0-9A-F]+)*)\s*;\s*(?:fully-qualified|component)\s*#\s+\S+\s+E\d+\.\d+\s+(.+)$/);
+		if (match) {
+			const emoji = String.fromCodePoint(...match[1].split(' ').map(hex => parseInt(hex, 16)));
+			subgroup.emoji.push(emoji);
+			descriptions.set(emoji, match[2].trim());
 		}
 	}
 
 	if (!version || !groups.length) throw new Error(`Unexpected format of ${EMOJI_TEST_URL}`);
-	return { version, groups };
+	return { version, groups, descriptions };
 }
 
 export function parseLocaleTag(tag) {
