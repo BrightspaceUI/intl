@@ -46,16 +46,24 @@ function toCodePoints(emoji) {
 	return [...emoji].map(char => char.codePointAt(0).toString(16).toUpperCase());
 }
 
+// Includes variants of an excluded emoji (e.g. 🫹🏻)
 function isExcluded(emoji) {
-	return EXCLUDED_EMOJI.has(toCodePoints(emoji).join(' '));
+	return EXCLUDED_EMOJI.has(getBaseKey(emoji));
 }
 
 function isVariant(emoji) {
 	return toCodePoints(emoji).some(codePoint => MODIFIERS.has(codePoint));
 }
 
+// A skin tone or hair style on its own (🏻, 🦰), as opposed to a variant of another emoji
+function isComponent(emoji) {
+	const codePoints = toCodePoints(emoji);
+	return codePoints.length === 1 && MODIFIERS.has(codePoints[0]);
+}
+
+// Variants are left out (their base emoji is flagged instead), but the components are kept
 function shouldIncludeEmoji(emoji) {
-	return !isExcluded(emoji) && !isVariant(emoji);
+	return !isExcluded(emoji) && (isComponent(emoji) || !isVariant(emoji));
 }
 
 // The base emoji that a variant is a variant of: the same code points without U+FE0F, skin tones and
@@ -89,19 +97,15 @@ function getVariantFlags(emojiGroups, descriptions) {
 
 	for (const { subgroups } of emojiGroups) {
 		const emoji = subgroups.flatMap(subgroup => subgroup.emoji);
-		const baseEmoji = emoji.filter(shouldIncludeEmoji);
-		const excludedKeys = new Set(emoji.filter(isExcluded).map(getBaseKey));
+		const baseEmoji = emoji.filter(e => shouldIncludeEmoji(e) && !isVariant(e));
 		const basesByKey = new Map(baseEmoji.map(e => [getBaseKey(e), e]));
 		const basesByDescription = new Map();
 		for (const e of baseEmoji) {
 			if (!basesByDescription.has(descriptions.get(e))) basesByDescription.set(descriptions.get(e), e);
 		}
 
-		for (const variant of emoji.filter(e => isVariant(e) && !isExcluded(e))) {
+		for (const variant of emoji.filter(e => isVariant(e) && !isComponent(e) && !isExcluded(e))) {
 			const key = getBaseKey(variant);
-			// The skin tone and hair style components on their own (🏻, 🦰) have no base, and variants
-			// of excluded emoji (e.g. 🫹🏻) are excluded with their base
-			if (!key || excludedKeys.has(key)) continue;
 
 			const base = basesByKey.get(key) ?? findBaseByDescription(descriptions.get(variant), basesByDescription);
 			if (!base) {
@@ -177,8 +181,10 @@ function stringifyKeywords(groups) {
 /**
  * Arranges a locale's CLDR emoji annotations by Unicode group and subgroup, in CLDR order.
  * Emoji that aren't RGI emoji in emoji-test.txt (e.g. punctuation and currency symbols, which
- * CLDR also annotates) are left out, as are emoji with no name in this locale, skin tone and hair
- * style variants, and the emoji in EXCLUDED_EMOJI. Empty subgroups and groups are dropped.
+ * CLDR also annotates) are left out, as are emoji with no name in this locale and the emoji in
+ * EXCLUDED_EMOJI (and their variants). Skin tone and hair style variants are left out too, but the
+ * skin tone and hair style components themselves (🏻, 🦰) are included, as the `component`
+ * group. Empty subgroups and groups are dropped.
  *
  * Base emoji that have skin tone and/or hair style variants are flagged `skinTone: 1` and/or
  * `hairStyle: 1`.
