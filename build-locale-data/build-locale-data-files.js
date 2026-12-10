@@ -16,7 +16,11 @@ const COMMENT_DELIMITER = '// end generated locale data';
 
 const originalLocales = Object.fromEntries(Object.entries(config.localesMap).map(([original, mapped]) => [mapped, original]));
 
-export async function buildIntlFiles(data) {
+/**
+ * Writes `lib/locale-data/locales/{locale}.js` for each locale in `data`, and regenerates the
+ * generated section of `lib/locale-data/supported.js`.
+ */
+export async function buildLocaleDataFiles(data) {
 	let supportedContents = await readFile(PATH_SUPPORTED, 'utf-8');
 	const supportedBaseLocales = new Set(existingBaseLocales);
 	const supportedLangpacks = new Set(existingLangpacks);
@@ -86,4 +90,4 @@ ${supportedLocaleDetailsString}
 ${COMMENT_DELIMITER}${supportedContents.split(COMMENT_DELIMITER)[1]}`;
 
 	await writeFile(PATH_SUPPORTED, supportedContents);
-};
+}
