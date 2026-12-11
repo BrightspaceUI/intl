@@ -33,6 +33,8 @@ jobs:
       BASE_BRANCH: main
       # Everything the script can write.
       LOCALE_PATHS: |
+        lib/emoji-data/keywords/locales
+        lib/emoji-data/names/locales
         lib/locale-data/locales
         lib/locale-data/supported.js
     steps:
