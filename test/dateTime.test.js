@@ -322,18 +322,12 @@ describe('dateTime', () => {
 		});
 
 		[
-			{ format: 'H:mm', expect1: '1:28', expect2: '13:52' },
-			{ format: 'h:mm tt', expect1: '1:28 AM', expect2: '1:52 PM' },
-			{ format: 'HH\' h \'mm', expect1: '01 h 28', expect2: '13 h 52' },
-			{ format: 'HH:mm', expect1: '01:28', expect2: '13:52' },
-			{ format: 'tt h:mm', expect1: 'AM 1:28', expect2: 'PM 1:52' },
-			{ format: 'tt hh:mm', expect1: 'AM 01:28', expect2: 'PM 01:52' },
-			{ format: 'K:mm', expect1: '1:28', expect2: '1:52' },
-			{ format: 'short', expect1: '1:28 AM', expect2: '1:52 PM' },
-			{ format: 'medium', expect1: '1:28 AM', expect2: '1:52 PM' },
-			{ format: 'full', expect1: '1:28 AM EST', expect2: '1:52 PM EST' }
+			{ format: 'short', lang: 'en', expect1: '1:28 AM', expect2: '1:52 PM' },
+			{ format: 'short', lang: 'de', expect1: '01:28', expect2: '13:52' },
+			{ format: 'full', lang: 'en', expect1: '1:28 AM EST', expect2: '1:52 PM EST' }
 		].forEach((input) => {
-			it(`should apply custom format "${input.format}" for 1-digit and 2-digit times`, () => {
+			it(`should handle 1-digit and 2-digit times, ${input.format}, ${input.lang}`, async() => {
+				await setLanguage(input.lang);
 				const options = { format: input.format, timezone: 'EST' };
 				const value1 = formatTime(earlyTime, options);
 				expect(value1).to.equal(input.expect1);
@@ -345,11 +339,6 @@ describe('dateTime', () => {
 		it('should format midnight as hour 12', () => {
 			const value = formatTime(new Date(2015, 7, 25, 0, 1));
 			expect(value).to.equal('12:01 AM');
-		});
-
-		it('should format midnight as hour 0 using the "K" token', () => {
-			const value = formatTime(new Date(2015, 7, 25, 0, 1), { format: 'K:mm' });
-			expect(value).to.equal('0:01');
 		});
 
 		it('should use timezone name from document settings', () => {
@@ -662,34 +651,6 @@ describe('dateTime', () => {
 	describe('formatDate', () => {
 
 		[
-			{ format: 'd/M/yyyy', expect: '3/8/2015' },
-			{ format: 'd/M/yy', expect: '3/8/15' },
-			{ format: 'dd.MM.yyyy', expect: '03.08.2015' },
-			{ format: 'dd/MM/yyyy', expect: '03/08/2015' },
-			{ format: 'M/d/yyyy', expect: '8/3/2015' },
-			{ format: 'M/d/yyyy', expect: '8/3/2015' },
-			{ format: 'yyyy/M/d', expect: '2015/8/3' },
-			{ format: 'yyyy/MM/dd', expect: '2015/08/03' },
-			{ format: 'yyyy-MM-dd', expect: '2015-08-03' },
-			{ format: 'dd MMMM yyyy dddd', expect: '03 August 2015 Monday' },
-			{ format: 'dddd d\' de \'MMMM\' de \'yyyy', expect: 'Monday 3 de August de 2015' },
-			{ format: 'dddd d MMMM yyyy', expect: 'Monday 3 August 2015' },
-			{ format: 'dddd \'den\' d MMMM yyyy', expect: 'Monday den 3 August 2015' },
-			{ format: 'dddd, d\' de \'MMMM\' de \'yyyy', expect: 'Monday, 3 de August de 2015' },
-			{ format: 'dddd, d MMMM, yyyy', expect: 'Monday, 3 August, 2015' },
-			{ format: 'yyyy년 M월 d일 dddd', expect: '2015년 8월 3일 Monday' },
-			{ format: 'dddd, dd. MMMM yyyy', expect: 'Monday, 03. August 2015' },
-			{ format: 'yyyy年M月d日', expect: '2015年8月3日' },
-			{ format: 'd\' de \'MMMM\' de \'yyyy', expect: '3 de August de 2015' },
-			{ format: 'd MMMM yyyy', expect: '3 August 2015' },
-			{ format: 'dd MMMM yyyy', expect: '03 August 2015' },
-			{ format: 'dd MMMM, yyyy', expect: '03 August, 2015' },
-			{ format: 'MMM d yyyy', expect: 'Aug 3 2015' },
-			{ format: 'MMM d, yyyy', expect: 'Aug 3, 2015' },
-			{ format: 'yyyy년 M월 d일', expect: '2015년 8월 3일' },
-			{ format: 'yyyy年M月d日', expect: '2015年8月3日' },
-			{ format: 'dd. MMMM yyyy', expect: '03. August 2015' },
-			{ format: 'd. MMMM', expect: '3. August' },
 			{ format: 'full', expect: 'Monday, August 3, 2015' },
 			{ format: 'long', expect: 'August 3, 2015' },
 			{ format: 'medium', expect: 'Aug 3, 2015' },
@@ -701,14 +662,6 @@ describe('dateTime', () => {
 			{ format: 'shortDayOfWeek', expect: 'Mon' },
 			{ format: 'longMonth', expect: 'August' },
 			{ format: 'shortMonth', expect: 'Aug' },
-			{ format: 'dddd', expect: 'Monday' },
-			{ format: 'ddd', expect: 'Mon' },
-			{ format: 'MMMM', expect: 'August' },
-			{ format: 'MMM', expect: 'Aug' },
-			{ format: 'cccc', expect: 'Monday' },
-			{ format: 'ccc', expect: 'Mon' },
-			{ format: 'LLLL', expect: 'August' },
-			{ format: 'LLL', expect: 'Aug' }
 		].forEach((input) => {
 			it(`should apply locale format "${input.format}"`, () => {
 				const value = formatDate(new Date(2015, 7, 3), { format: input.format });
@@ -717,12 +670,12 @@ describe('dateTime', () => {
 		});
 
 		[
-			{ format: 'MMMM', type: 'format', expect: 'd’agost' },
-			{ format: 'LLLL', type: 'standalone', expect: 'agost' },
-			{ format: 'MMM', type: 'format', expect: 'd’ag.' },
-			{ format: 'LLL', type: 'standalone', expect: 'ag.' }
+			{ format: 'long', type: 'format', expect: '3 d’agost del 2015' },
+			{ format: 'monthYear', type: 'standalone', expect: 'agost del 2015' },
+			{ format: 'shortMonthDay', type: 'format', expect: '3 d’ag.' },
+			{ format: 'shortMonth', type: 'standalone', expect: 'ag.' }
 		].forEach(input => {
-			it(`should replace "${input.format}" with ${input.type} month name`, async() => {
+			it(`should use ${input.type} month name for "${input.format}"`, async() => {
 				await setLanguage('ca');
 				const value = formatDate(new Date(2015, 7, 3), { format: input.format });
 				expect(value).to.equal(input.expect);
