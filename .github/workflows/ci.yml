@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: Brightspace/third-party-actions@actions/checkout
-      - uses: Brightspace/setup-node@main
+      - uses: Brightspace/setup-node@GAUD-11117/check-latest-true
         with:
           node-version-file: .nvmrc
           d2l-registry-token: ${{ secrets.D2L_PACKAGE_REGISTRY_AUTH_TOKEN }}
