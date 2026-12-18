@@ -8,6 +8,24 @@ const overridesPath = new URL('./locale-data-overrides', import.meta.url).pathna
 
 const daysOfWeek = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
+// Characters supported by localizeCharacter() in lib/localize.js, and the key used for each one.
+// Keep in sync with characterMap in lib/localize.js.
+const characterKeys = new Map([
+	['\'', 'apostrophe'],
+	['&', 'ampersand'],
+	['*', 'asterisk'],
+	['\\', 'backslash'],
+	[':', 'colon'],
+	[',', 'comma'],
+	['>', 'greaterThan'],
+	['<', 'lessThan'],
+	['#', 'numberSign'],
+	['%', 'percentSign'],
+	['|', 'pipe'],
+	['?', 'questionMark'],
+	['"', 'quotationMark']
+]);
+
 const NEW_LOCALE = argv[argv.findIndex(a => a === '--new-locale') + 1 || -1]?.trim();
 
 function merge(obj1, obj2, keepOriginal = false) {
@@ -35,6 +53,13 @@ async function importOverride(dir, localeNames) {
 			return (await import(`${dir}/${name}.js`)).default;
 		} catch { /* no override file for this name */ }
 	}
+}
+
+// CLDR text-to-speech names for the characters in characterKeys. A character with no CLDR
+// annotation for the locale (e.g. U+0022, which CLDR does not annotate) is an empty string.
+function getCharacterDescriptions(locale) {
+	const names = utils.getEmojiNames(locale);
+	return Object.fromEntries([...characterKeys].map(([char, key]) => [key, names[char] ?? '']));
 }
 
 function getDelimiters(locale) {
@@ -221,6 +246,7 @@ export async function generateLocaleData() {
 				hms: utils.getDurationUnitPattern(coreLocaleTag)
 			},
 			delimiters: getDelimiters(coreLocaleTag),
+			characterDescriptions: getCharacterDescriptions(coreLocaleTag),
 			listPatterns: cldr.extractListPatterns(coreLocaleTag)
 		};
 
