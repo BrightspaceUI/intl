@@ -11,5 +11,4 @@ export default {
 	"intl-common:characters:percentSign": "شرح فیصد کا نشان", // short name or description of the "%" character
 	"intl-common:characters:pipe": "پائپ", // short name or description of the "|" character
 	"intl-common:characters:questionMark": "سوالیہ نشان", // short name or description of the "?" character
-	"intl-common:characters:quotationMark": "کوٹیشن مارک", // short name or description of the '"' character
 };

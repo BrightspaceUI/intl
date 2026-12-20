@@ -23,7 +23,6 @@ const characterKeys = new Map([
 	['%', 'percentSign'],
 	['|', 'pipe'],
 	['?', 'questionMark'],
-	['"', 'quotationMark']
 ]);
 
 const NEW_LOCALE = argv[argv.findIndex(a => a === '--new-locale') + 1 || -1]?.trim();

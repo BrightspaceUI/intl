@@ -24,9 +24,13 @@ export default {
 	"intl-common:actions:select": "Selecteren", // select action (in Title Case)
 	"intl-common:actions:submit": "Indienen", // submit action (in Title Case)
 	"intl-common:actions:update": "Bijwerken", // update action (in Title Case)
+
+	"intl-common:characters:quotationMark": "aanhalingsteken", // short name or description of the '"' character
+
 	"intl-common:confirm:no": "Nee", // no response to a question (in Title Case)
 	"intl-common:confirm:ok": "OK", // okay response to a question
 	"intl-common:confirm:yes": "Ja", // yes response to a question (in Title Case)
+
 	"intl-common:navigation:back:title": "Terug", // term for navigating back to the previous page (in Title Case)
 	"intl-common:navigation:continue:title": "Doorgaan", // continue action (in Title Case)
 	"intl-common:navigation:next:title": "Volgende", // term for navigating to the next page or item (in Title Case)

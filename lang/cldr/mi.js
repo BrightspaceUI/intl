@@ -11,5 +11,4 @@ export default {
 	"intl-common:characters:percentSign": "tohu o te ōrau", // short name or description of the "%" character
 	"intl-common:characters:pipe": "paipa", // short name or description of the "|" character
 	"intl-common:characters:questionMark": "tohu pātai", // short name or description of the "?" character
-	"intl-common:characters:quotationMark": "tohu whakatikatika", // short name or description of the '"' character
 };

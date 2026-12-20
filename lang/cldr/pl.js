@@ -11,5 +11,4 @@ export default {
 	"intl-common:characters:percentSign": "znak procentowy", // short name or description of the "%" character
 	"intl-common:characters:pipe": "pionowa kreska", // short name or description of the "|" character
 	"intl-common:characters:questionMark": "znak zapytania", // short name or description of the "?" character
-	"intl-common:characters:quotationMark": "cudzysłów", // short name or description of the '"' character
 };

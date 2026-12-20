@@ -11,5 +11,4 @@ export default {
 	"intl-common:characters:percentSign": "yüzde işareti", // short name or description of the "%" character
 	"intl-common:characters:pipe": "düz çizgi", // short name or description of the "|" character
 	"intl-common:characters:questionMark": "soru işareti", // short name or description of the "?" character
-	"intl-common:characters:quotationMark": "tırnak işareti", // short name or description of the '"' character
 };

@@ -11,5 +11,4 @@ export default {
 	"intl-common:characters:percentSign": "comhartha céatadáin", // short name or description of the "%" character
 	"intl-common:characters:pipe": "píopa", // short name or description of the "|" character
 	"intl-common:characters:questionMark": "comhartha ceiste", // short name or description of the "?" character
-	"intl-common:characters:quotationMark": "comhartha ceiste", // short name or description of the '"' character
 };

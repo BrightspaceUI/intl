@@ -11,5 +11,4 @@ export default {
 	"intl-common:characters:percentSign": "procenttegn", // short name or description of the "%" character
 	"intl-common:characters:pipe": "lodret streg", // short name or description of the "|" character
 	"intl-common:characters:questionMark": "spørgsmålstegn", // short name or description of the "?" character
-	"intl-common:characters:quotationMark": "anførselstegn", // short name or description of the '"' character
 };

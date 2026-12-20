@@ -11,5 +11,4 @@ export default {
 	"intl-common:characters:percentSign": "百分号", // short name or description of the "%" character
 	"intl-common:characters:pipe": "管道符号", // short name or description of the "|" character
 	"intl-common:characters:questionMark": "问号", // short name or description of the "?" character
-	"intl-common:characters:quotationMark": "引号", // short name or description of the '"' character
 };

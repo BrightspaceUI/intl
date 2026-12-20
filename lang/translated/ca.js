@@ -24,9 +24,13 @@ export default {
 	"intl-common:actions:select": "Selecciona", // select action (in Title Case)
 	"intl-common:actions:submit": "Lliurar", // submit action (in Title Case)
 	"intl-common:actions:update": "Actualitzar", // update action (in Title Case)
+
+	"intl-common:characters:quotationMark": "cometes", // short name or description of the '"' character
+
 	"intl-common:confirm:no": "No", // no response to a question (in Title Case)
 	"intl-common:confirm:ok": "D’acord", // okay response to a question
 	"intl-common:confirm:yes": "Sí", // yes response to a question (in Title Case)
+
 	"intl-common:navigation:back:title": "Enrere", // term for navigating back to the previous page (in Title Case)
 	"intl-common:navigation:continue:title": "Continuar", // continue action (in Title Case)
 	"intl-common:navigation:next:title": "Següent", // term for navigating to the next page or item (in Title Case)

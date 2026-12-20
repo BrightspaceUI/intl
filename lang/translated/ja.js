@@ -24,9 +24,13 @@ export default {
 	"intl-common:actions:select": "選択", // select action (in Title Case)
 	"intl-common:actions:submit": "送信", // submit action (in Title Case)
 	"intl-common:actions:update": "更新", // update action (in Title Case)
+
+	"intl-common:characters:quotationMark": "引用符", // short name or description of the '"' character
+
 	"intl-common:confirm:no": "いいえ", // no response to a question (in Title Case)
 	"intl-common:confirm:ok": "OK", // okay response to a question
 	"intl-common:confirm:yes": "はい", // yes response to a question (in Title Case)
+
 	"intl-common:navigation:back:title": "戻る", // term for navigating back to the previous page (in Title Case)
 	"intl-common:navigation:continue:title": "続行", // continue action (in Title Case)
 	"intl-common:navigation:next:title": "次へ", // term for navigating to the next page or item (in Title Case)

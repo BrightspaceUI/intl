@@ -11,5 +11,4 @@ export default {
 	"intl-common:characters:percentSign": "علامة النسبة المئوية", // short name or description of the "%" character
 	"intl-common:characters:pipe": "الخط العمودي", // short name or description of the "|" character
 	"intl-common:characters:questionMark": "علامة الاستفهام", // short name or description of the "?" character
-	"intl-common:characters:quotationMark": "علامة الاقتباس", // short name or description of the '"' character
 };

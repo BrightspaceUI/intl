@@ -24,9 +24,13 @@ export default {
 	"intl-common:actions:select": "Выбрать", // select action (in Title Case)
 	"intl-common:actions:submit": "Отправить", // submit action (in Title Case)
 	"intl-common:actions:update": "Обновить", // update action (in Title Case)
+
+	"intl-common:characters:quotationMark": "кавычка", // short name or description of the '"' character
+
 	"intl-common:confirm:no": "Нет", // no response to a question (in Title Case)
 	"intl-common:confirm:ok": "OK", // okay response to a question
 	"intl-common:confirm:yes": "Да", // yes response to a question (in Title Case)
+
 	"intl-common:navigation:back:title": "Назад", // term for navigating back to the previous page (in Title Case)
 	"intl-common:navigation:continue:title": "Продолжить", // continue action (in Title Case)
 	"intl-common:navigation:next:title": "Далее", // term for navigating to the next page or item (in Title Case)

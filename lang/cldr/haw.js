@@ -11,5 +11,4 @@ export default {
 	"intl-common:characters:percentSign": "hōʻailona pakeneka", // short name or description of the "%" character
 	"intl-common:characters:pipe": "paipu", // short name or description of the "|" character
 	"intl-common:characters:questionMark": "kaha ninau", // short name or description of the "?" character
-	"intl-common:characters:quotationMark": "kaha puana'i", // short name or description of the '"' character
 };

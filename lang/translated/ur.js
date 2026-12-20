@@ -24,9 +24,13 @@ export default {
 	"intl-common:actions:select": "منتخب کریں", // select action (in Title Case)
 	"intl-common:actions:submit": "جمع کروائیں", // submit action (in Title Case)
 	"intl-common:actions:update": "اپ ڈیٹ کریں", // update action (in Title Case)
+
+	"intl-common:characters:quotationMark": "کوٹیشن مارک", // short name or description of the '"' character
+
 	"intl-common:confirm:no": "نہیں", // no response to a question (in Title Case)
 	"intl-common:confirm:ok": "اوکے", // okay response to a question
 	"intl-common:confirm:yes": "ہاں", // yes response to a question (in Title Case)
+
 	"intl-common:navigation:back:title": "پیچھے", // term for navigating back to the previous page (in Title Case)
 	"intl-common:navigation:continue:title": "جاری رکھیں", // continue action (in Title Case)
 	"intl-common:navigation:next:title": "اگلا", // term for navigating to the next page or item (in Title Case)

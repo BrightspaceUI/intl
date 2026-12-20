@@ -24,9 +24,13 @@ export default {
 	"intl-common:actions:select": "Auswählen", // select action (in Title Case)
 	"intl-common:actions:submit": "Senden", // submit action (in Title Case)
 	"intl-common:actions:update": "Aktualisieren", // update action (in Title Case)
+
+	"intl-common:characters:quotationMark": "Anführungszeichen", // short name or description of the '"' character
+
 	"intl-common:confirm:no": "Nein", // no response to a question (in Title Case)
 	"intl-common:confirm:ok": "OK", // okay response to a question
 	"intl-common:confirm:yes": "Ja", // yes response to a question (in Title Case)
+
 	"intl-common:navigation:back:title": "Zurück", // term for navigating back to the previous page (in Title Case)
 	"intl-common:navigation:continue:title": "Weiter", // continue action (in Title Case)
 	"intl-common:navigation:next:title": "Weiter", // term for navigating to the next page or item (in Title Case)

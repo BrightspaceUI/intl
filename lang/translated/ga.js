@@ -24,9 +24,13 @@ export default {
 	"intl-common:actions:select": "Select", // select action (in Title Case)
 	"intl-common:actions:submit": "Cuir isteach", // submit action (in Title Case)
 	"intl-common:actions:update": "Nuashonraigh", // update action (in Title Case)
+
+	"intl-common:characters:quotationMark": "comhartha ceiste", // short name or description of the '"' character
+
 	"intl-common:confirm:no": "Níl", // no response to a question (in Title Case)
 	"intl-common:confirm:ok": "OK", // okay response to a question
 	"intl-common:confirm:yes": "Tá", // yes response to a question (in Title Case)
+
 	"intl-common:navigation:back:title": "Ar ais", // term for navigating back to the previous page (in Title Case)
 	"intl-common:navigation:continue:title": "Lean ar aghaidh", // continue action (in Title Case)
 	"intl-common:navigation:next:title": "Ar Aghaidh", // term for navigating to the next page or item (in Title Case)

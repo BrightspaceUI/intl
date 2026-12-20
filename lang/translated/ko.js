@@ -24,9 +24,13 @@ export default {
 	"intl-common:actions:select": "선택", // select action (in Title Case)
 	"intl-common:actions:submit": "제출", // submit action (in Title Case)
 	"intl-common:actions:update": "업데이트", // update action (in Title Case)
+
+	"intl-common:characters:quotationMark": "따옴표", // short name or description of the '"' character
+
 	"intl-common:confirm:no": "아니요", // no response to a question (in Title Case)
 	"intl-common:confirm:ok": "확인", // okay response to a question
 	"intl-common:confirm:yes": "예", // yes response to a question (in Title Case)
+
 	"intl-common:navigation:back:title": "뒤로", // term for navigating back to the previous page (in Title Case)
 	"intl-common:navigation:continue:title": "계속", // continue action (in Title Case)
 	"intl-common:navigation:next:title": "다음", // term for navigating to the next page or item (in Title Case)

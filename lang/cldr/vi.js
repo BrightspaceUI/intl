@@ -11,5 +11,4 @@ export default {
 	"intl-common:characters:percentSign": "dấu phần trăm", // short name or description of the "%" character
 	"intl-common:characters:pipe": "dấu gạch đứng", // short name or description of the "|" character
 	"intl-common:characters:questionMark": "dấu chấm hỏi", // short name or description of the "?" character
-	"intl-common:characters:quotationMark": "dấu nháy kép", // short name or description of the '"' character
 };

@@ -11,5 +11,4 @@ export default {
 	"intl-common:characters:percentSign": "signo de porcentaje", // short name or description of the "%" character
 	"intl-common:characters:pipe": "pleca", // short name or description of the "|" character
 	"intl-common:characters:questionMark": "signo de interrogación", // short name or description of the "?" character
-	"intl-common:characters:quotationMark": "comillas", // short name or description of the '"' character
 };

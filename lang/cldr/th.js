@@ -11,5 +11,4 @@ export default {
 	"intl-common:characters:percentSign": "เครื่องหมายร้อยละ", // short name or description of the "%" character
 	"intl-common:characters:pipe": "เครื่องหมายขีดตั้ง", // short name or description of the "|" character
 	"intl-common:characters:questionMark": "เครื่องหมายคำถาม", // short name or description of the "?" character
-	"intl-common:characters:quotationMark": "เครื่องหมายคำพูด", // short name or description of the '"' character
 };

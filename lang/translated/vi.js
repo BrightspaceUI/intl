@@ -24,9 +24,13 @@ export default {
 	"intl-common:actions:select": "Chọn", // select action (in Title Case)
 	"intl-common:actions:submit": "Gửi", // submit action (in Title Case)
 	"intl-common:actions:update": "Cập nhật", // update action (in Title Case)
+
+	"intl-common:characters:quotationMark": "dấu nháy kép", // short name or description of the '"' character
+
 	"intl-common:confirm:no": "Không", // no response to a question (in Title Case)
 	"intl-common:confirm:ok": "OK", // okay response to a question
 	"intl-common:confirm:yes": "Có", // yes response to a question (in Title Case)
+
 	"intl-common:navigation:back:title": "Quay lại", // term for navigating back to the previous page (in Title Case)
 	"intl-common:navigation:continue:title": "Tiếp tục", // continue action (in Title Case)
 	"intl-common:navigation:next:title": "Tiếp theo", // term for navigating to the next page or item (in Title Case)

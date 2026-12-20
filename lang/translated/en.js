@@ -25,6 +25,8 @@ export default {
 	"intl-common:actions:submit": "Submit", // submit action (in Title Case)
 	"intl-common:actions:update": "Update", // update action (in Title Case)
 
+	"intl-common:characters:quotationMark": "quotation mark", // short name or description of the '"' character
+
 	"intl-common:confirm:no": "No", // no response to a question (in Title Case)
 	"intl-common:confirm:ok": "OK", // okay response to a question
 	"intl-common:confirm:yes": "Yes", // yes response to a question (in Title Case)

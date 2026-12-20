@@ -24,9 +24,13 @@ export default {
 	"intl-common:actions:select": "Kōwhiria", // select action (in Title Case)
 	"intl-common:actions:submit": "Whakaurungia", // submit action (in Title Case)
 	"intl-common:actions:update": "Whakahōu", // update action (in Title Case)
+
+	"intl-common:characters:quotationMark": "tohu whakatikatika", // short name or description of the '"' character
+
 	"intl-common:confirm:no": "Kāore", // no response to a question (in Title Case)
 	"intl-common:confirm:ok": "Ka pai", // okay response to a question
 	"intl-common:confirm:yes": "Āe", // yes response to a question (in Title Case)
+
 	"intl-common:navigation:back:title": "Whakamuri", // term for navigating back to the previous page (in Title Case)
 	"intl-common:navigation:continue:title": "Haere tonu", // continue action (in Title Case)
 	"intl-common:navigation:next:title": "Panuku", // term for navigating to the next page or item (in Title Case)

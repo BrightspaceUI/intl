@@ -24,9 +24,13 @@ export default {
 	"intl-common:actions:select": "Seç", // select action (in Title Case)
 	"intl-common:actions:submit": "Gönder", // submit action (in Title Case)
 	"intl-common:actions:update": "Güncelle", // update action (in Title Case)
+
+	"intl-common:characters:quotationMark": "tırnak işareti", // short name or description of the '"' character
+
 	"intl-common:confirm:no": "Hayır", // no response to a question (in Title Case)
 	"intl-common:confirm:ok": "Tamam", // okay response to a question
 	"intl-common:confirm:yes": "Evet", // yes response to a question (in Title Case)
+
 	"intl-common:navigation:back:title": "Geri", // term for navigating back to the previous page (in Title Case)
 	"intl-common:navigation:continue:title": "Devam Et", // continue action (in Title Case)
 	"intl-common:navigation:next:title": "Sonraki", // term for navigating to the next page or item (in Title Case)
