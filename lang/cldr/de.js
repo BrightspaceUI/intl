@@ -1,14 +1,14 @@
 export default {
-	"intl-common:characters:ampersand": "Kaufmännisches Und", // short name or description of the "&" character
-	"intl-common:characters:apostrophe": "Apostroph", // short name or description of the "'" character
+	"intl-common:characters:ampersand": "Et-Zeichen", // short name or description of the "&" character
+	"intl-common:characters:apostrophe": "gerader Apostroph", // short name or description of the "'" character
 	"intl-common:characters:asterisk": "Sternchen", // short name or description of the "*" character
-	"intl-common:characters:backslash": "Umgekehrter Schrägstrich", // short name or description of the "\" character
+	"intl-common:characters:backslash": "umgekehrter Schrägstrich", // short name or description of the "\" character
 	"intl-common:characters:colon": "Doppelpunkt", // short name or description of the ":" character
 	"intl-common:characters:comma": "Komma", // short name or description of the "," character
-	"intl-common:characters:greaterThan": "Größer-als-Zeichen", // short name or description of the ">" character
-	"intl-common:characters:lessThan": "Kleiner-als-Zeichen", // short name or description of the "<" character
-	"intl-common:characters:numberSign": "Nummernzeichen", // short name or description of the "#" character
-	"intl-common:characters:percentSign": "Prozentzeichen", // short name or description of the "%" character
-	"intl-common:characters:pipe": "Senkrechter Strich", // short name or description of the "|" character
+	"intl-common:characters:greaterThan": "größer als", // short name or description of the ">" character
+	"intl-common:characters:lessThan": "kleiner als", // short name or description of the "<" character
+	"intl-common:characters:numberSign": "Doppelkreuz", // short name or description of the "#" character
+	"intl-common:characters:percentSign": "Prozent", // short name or description of the "%" character
+	"intl-common:characters:pipe": "senkrechter Strich", // short name or description of the "|" character
 	"intl-common:characters:questionMark": "Fragezeichen", // short name or description of the "?" character
 };

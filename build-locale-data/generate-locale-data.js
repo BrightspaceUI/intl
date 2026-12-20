@@ -2,28 +2,11 @@ import * as utils from './utils.js';
 import { argv, exit, stderr, stdout } from 'node:process';
 import cldr from 'cldr';
 import config from '../mfv.config.json' with { type: 'json' };
-import { supportedLocalesDetails } from '../lib/locale-data/supported.js';
+import { supportedLocalesDetails, supportedCharactersMap } from '../lib/locale-data/supported.js';
 
 const overridesPath = new URL('./locale-data-overrides', import.meta.url).pathname;
 
 const daysOfWeek = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-
-// Characters supported by localizeCharacter() in lib/localize.js, and the key used for each one.
-// Keep in sync with characterMap in lib/localize.js.
-const characterKeys = new Map([
-	['\'', 'apostrophe'],
-	['&', 'ampersand'],
-	['*', 'asterisk'],
-	['\\', 'backslash'],
-	[':', 'colon'],
-	[',', 'comma'],
-	['>', 'greaterThan'],
-	['<', 'lessThan'],
-	['#', 'numberSign'],
-	['%', 'percentSign'],
-	['|', 'pipe'],
-	['?', 'questionMark'],
-]);
 
 const NEW_LOCALE = argv[argv.findIndex(a => a === '--new-locale') + 1 || -1]?.trim();
 
@@ -54,11 +37,11 @@ async function importOverride(dir, localeNames) {
 	}
 }
 
-// CLDR text-to-speech names for the characters in characterKeys. A character with no CLDR
+// CLDR text-to-speech names for the characters in supportedCharactersMap. A character with no CLDR
 // annotation for the locale (e.g. U+0022, which CLDR does not annotate) is an empty string.
 function getCharacterDescriptions(locale) {
 	const names = utils.getEmojiNames(locale);
-	return Object.fromEntries([...characterKeys].map(([char, key]) => [key, names[char] ?? '']));
+	return Object.fromEntries([...supportedCharactersMap].map(([char, key]) => [key, names[char] ?? '']));
 }
 
 function getDelimiters(locale) {
