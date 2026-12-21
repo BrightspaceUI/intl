@@ -10,5 +10,5 @@ export default {
 	"intl-common:characters:numberSign": "hash sign", // short name or description of the "#" character
 	"intl-common:characters:percentSign": "percent", // short name or description of the "%" character
 	"intl-common:characters:pipe": "vertical line", // short name or description of the "|" character
-	"intl-common:characters:questionMark": "question mark", // short name or description of the "?" character
+	"intl-common:characters:questionMark": "question mark!", // short name or description of the "?" character
 };

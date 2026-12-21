@@ -1,8 +1,12 @@
 import { characterTermPrefix, commonResourcesImportCount, commonTermPrefix, commonTerms, getLocalizeClass, Localize, localizeMarkup } from '../lib/localize.js';
 import { expect, fixture } from '@open-wc/testing';
-import englishTerms from '../lang/en.js';
+import enTranslatedTerms from '../lang/translated/en.js';
+import enCLDRTerms from '../lang/cldr/en.js';
+import staticTerms from '../lang/static.js';
 import { getDocumentLocaleSettings } from '../lib/common.js';
 import { spy } from 'sinon';
+
+const englishTerms = { ...enCLDRTerms, ...enTranslatedTerms, ...staticTerms };
 
 const documentLocaleSettings = getDocumentLocaleSettings();
 
@@ -225,6 +229,13 @@ describe('Localize', () => {
 			it('should localize "&"', async() => {
 				const localized = localizerCommon.localizeCharacter('&');
 				expect(localized).to.equal('ampersand');
+			});
+
+			it(`should localize '"'`, async () => {
+				const localized = localizerCommon.localizeCharacter('"');
+				expect(enCLDRTerms['intl-common:characters:quotationMark']).to.be.undefined;
+				expect(enTranslatedTerms['intl-common:characters:quotationMark']).to.equal('quotation mark');
+				expect(localized).to.equal('quotation mark');
 			});
 
 			it('should throw an error for unknown characters', async() => {
